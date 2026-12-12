@@ -4,16 +4,43 @@ iwlib - interface with wireless tools in Linux
 iwlib is a package for interfacing with iwlib, providing an implementation to
 the wireless tools in Linux.
 
-While very incomplete at the moment, it aims to eventually become a complete
-implementation, as features become necessary. If you find some functionality
-missing, feel free to contribute to the project, or create an issue on the bug
-tracker.
-
-Currently it provides what I consider the bare minimum to become useful -
-scanning, setting the ESSID of a device, and getting the current configuration
-back from a device.
+It provides scanning, setting the ESSID of a device, and getting the current
+configuration back from a device.
 
 http://www.hpl.hp.com/personal/Jean_Tourrilhes/Linux/Tools.html
+
+Project status
+--------------
+
+iwlib is in maintenance mode: bugs will be fixed, but no new features are
+planned. If you're starting a new project, consider `pyroute2`_ instead.
+
+iwlib is built on Wireless Extensions, the original ioctl-based Linux Wi-Fi
+interface. The kernel replaced it with nl80211 in 2007 and keeps Wireless
+Extensions only as a compatibility layer. That layer doesn't expose newer
+features, and the kernel refuses it entirely on Wi-Fi 7 (multi-link capable)
+devices. Some distributions, such as Fedora, have stopped packaging
+wireless_tools.
+
+pyroute2 talks to nl80211 directly, is actively maintained, and needs no C
+compiler or system headers to install. For example, to scan for access points
+(triggering a scan usually requires root)::
+
+    from pyroute2 import IW, IPRoute
+
+    with IPRoute() as ip:
+        ifindex = ip.link_lookup(ifname='wlan0')[0]
+
+    with IW() as iw:
+        for result in iw.scan(ifindex):
+            bss = result.get_attr('NL80211_ATTR_BSS')
+            elements = bss.get_attr('NL80211_BSS_INFORMATION_ELEMENTS')
+            print(elements.get('SSID'), bss.get_attr('NL80211_BSS_FREQUENCY'))
+
+``IW.get_associated_bss(ifindex)`` returns the same information for the
+currently connected access point, without root.
+
+.. _pyroute2: https://pypi.org/project/pyroute2/
 
 Installation
 ------------
