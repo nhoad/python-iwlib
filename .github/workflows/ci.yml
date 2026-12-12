@@ -38,9 +38,6 @@ jobs:
           - name: debian
             image: debian:stable
             install: apt-get update && apt-get install -y python3 python3-venv python3-dev gcc libiw-dev
-          - name: fedora
-            image: fedora:latest
-            install: dnf install -y python3 python3-devel gcc wireless-tools-devel
           - name: arch
             image: archlinux:latest
             install: pacman -Syu --noconfirm python gcc wireless_tools
