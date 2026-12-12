@@ -44,7 +44,7 @@ def _get_iwconfig(interface, sock):
         wrq.ifr_name = interface[:iwlib.IFNAMSIZ-1]
         wrq.ifr_name[iwlib.IFNAMSIZ-1] = b'\0'
 
-        if iwlib.ioctl(sock, iwlib.SIOCGIFFLAGS, wrq) < 0:
+        if iwlib.iwlib_ioctl(sock, iwlib.SIOCGIFFLAGS, wrq) < 0:
             err = errno.ENODEV
         else:
             err = errno.ENOTSUP
