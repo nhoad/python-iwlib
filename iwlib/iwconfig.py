@@ -53,7 +53,7 @@ def _get_iwconfig(interface, sock):
 
         raise OSError(err, "Could not get config for '%s': %s" % (interface.decode('utf8'), strerror))
 
-    if not get_ext(iwlib.SIOCGIWNWID):
+    if get_ext(iwlib.SIOCGIWNWID):
         if wrq.u.nwid.disabled:
             iwconfig['NWID'] = b"Auto"
         else:
