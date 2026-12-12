@@ -92,6 +92,25 @@ into ``str``. If the interface doesn't exist or isn't a wireless device, an
 
 Change History
 --------------
+1.8.0 (12th December 2026)
+    - iwlib is now in maintenance mode. See "Project status" above, and
+      consider pyroute2 for new projects.
+    - ``scan`` can be imported directly from ``iwlib``.
+    - ``scan`` results include ``Frequency``, formatted the same way as in
+      ``get_iwconfig`` (e.g. ``b'2.412 GHz'``).
+    - Fixed an AttributeError in ``get_iwconfig`` on interfaces with an
+      encryption key set (``iw_print_key`` was not declared).
+    - Fixed ``get_iwconfig`` sometimes reporting an access point as an
+      ad-hoc ``Cell``.
+    - ``get_iwconfig`` only includes ``NWID`` when the driver supports it.
+      Most current drivers don't, so the key no longer appears on most
+      hardware (it previously held a meaningless value).
+    - Fixed the build on musl-based systems such as Alpine Linux.
+    - Requires Python 3.11 or newer. Packaging metadata moved to
+      pyproject.toml.
+    - Added a test suite and CI covering Python 3.11 to 3.15 and Debian,
+      Arch and Alpine.
+
 1.7.0 (4th December 2019)
     - Fix an attribute error in get_iwconfig
     - Removed Python 2 support
