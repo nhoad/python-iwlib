@@ -76,3 +76,26 @@ def test_disabled_encryption_is_reported_as_off(fake_iwlib):
     fake_iwlib.responses[lib.SIOCGIWENCODE] = set_disabled
 
     assert get_iwconfig('wlan0')['Key'] == b'off'
+
+
+def test_nwid_is_omitted_when_driver_does_not_support_it(fake_iwlib):
+    # Regression: the check was inverted, so NWID was filled in from
+    # leftover data exactly when the driver didn't support it.
+    assert 'NWID' not in get_iwconfig('wlan0')
+
+
+def test_nwid_disabled_is_reported_as_auto(fake_iwlib):
+    def set_nwid(wrq):
+        wrq.u.nwid.disabled = 1
+    fake_iwlib.responses[lib.SIOCGIWNWID] = set_nwid
+
+    assert get_iwconfig('wlan0')['NWID'] == b'Auto'
+
+
+def test_nwid_value_is_reported_in_hex(fake_iwlib):
+    def set_nwid(wrq):
+        wrq.u.nwid.disabled = 0
+        wrq.u.nwid.value = 0x1a2b
+    fake_iwlib.responses[lib.SIOCGIWNWID] = set_nwid
+
+    assert get_iwconfig('wlan0')['NWID'] == b'1a2b'
