@@ -49,7 +49,8 @@ def scan(interface):
             parsed_scan['Mode'] = ffi.string(iwlib.iw_operation_mode[scan.b.mode])
 
         if scan.b.has_freq:
-            parsed_scan['Frequency'] = scan.b.freq
+            iwlib.iw_print_freq_value(buf, len(buf), scan.b.freq)
+            parsed_scan['Frequency'] = ffi.string(buf)
 
         if scan.b.essid_on:
             parsed_scan['ESSID'] = ffi.string(scan.b.essid)
