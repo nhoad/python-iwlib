@@ -1,7 +1,7 @@
 # Copyright (C) 2009-2012 Red Hat, Inc.
 # Copyright (C) 2013-2014 Nathan Hoad.
 #
-# Interface with iwlib by Nathan Hoad <nathan@getoffmalawn.com>.
+# Interface with iwlib by Nathan Hoad <nathan@hoad.io>.
 #
 # This application is free software; you can redistribute it and/or modify it
 # under the terms of the GNU General Public License as published by the Free
