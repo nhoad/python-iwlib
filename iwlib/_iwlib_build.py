@@ -221,7 +221,5 @@ static int iwlib_ioctl(int fildes, unsigned long request, void *arg)
 ffibuilder.set_source("iwlib._iwlib", source, libraries=['iw'])
 ffibuilder.cdef(structs + externs + defs + funcs)
 
-iwlib = ffibuilder.verify(source, libraries=['iw'])
-
 if __name__ == "__main__":
-        ffibuilder.compile()
+    ffibuilder.compile()
