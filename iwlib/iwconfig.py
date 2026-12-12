@@ -66,18 +66,20 @@ def _get_iwconfig(interface, sock):
         iwlib.iw_print_freq_value(buf, len(buf), freq)
         iwconfig['Frequency'] = ffi.string(buf)
 
+    # The mode decides whether the AP address is reported as a Cell (ad-hoc)
+    # or an Access Point, so fetch it before SIOCGIWAP. wrq.u is a union, so
+    # it has to be read straight after its own request.
+    mode = None
+    if get_ext(iwlib.SIOCGIWMODE):
+        if 0 <= wrq.u.mode < iwlib.IW_NUM_OPER_MODE:
+            mode = wrq.u.mode
+
     if get_ext(iwlib.SIOCGIWAP):
         iwlib.iw_ether_ntop(ffi.cast('struct ether_addr *', wrq.u.ap_addr.sa_data), buf)
-        mode = wrq.u.mode
-        has_mode = 0 <= mode < iwlib.IW_NUM_OPER_MODE
-        if has_mode and mode == iwlib.IW_MODE_ADHOC:
+        if mode == iwlib.IW_MODE_ADHOC:
             iwconfig['Cell'] = ffi.string(buf)
         else:
             iwconfig['Access Point'] = ffi.string(buf)
-
-    if get_ext(iwlib.SIOCGIWRATE):
-        iwlib.iw_print_bitrate(buf, len(buf), wrq.u.bitrate.value)
-        iwconfig['BitRate'] = ffi.string(buf)
 
     if get_ext(iwlib.SIOCGIWRATE):
         iwlib.iw_print_bitrate(buf, len(buf), wrq.u.bitrate.value)
@@ -107,11 +109,8 @@ def _get_iwconfig(interface, sock):
         wrq.u.essid.length = iwlib.IW_ESSID_MAX_SIZE + 1
         wrq.u.essid.flags = 0
 
-    if get_ext(iwlib.SIOCGIWMODE):
-        mode = wrq.u.mode
-        has_mode = 0 <= mode < iwlib.IW_NUM_OPER_MODE
-        if has_mode:
-            iwconfig['Mode'] = ffi.string(iwlib.iw_operation_mode[mode])
+    if mode is not None:
+        iwconfig['Mode'] = ffi.string(iwlib.iw_operation_mode[mode])
 
     stats = ffi.new('iwstats *')
     range = ffi.new('iwrange *')
