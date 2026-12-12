@@ -18,11 +18,50 @@ http://www.hpl.hp.com/personal/Jean_Tourrilhes/Linux/Tools.html
 Installation
 ------------
 
-Installation requires the Python developer tools, and wireless_tools package
-for compilation. If Python.h and iwlib.h exist on your system, you should be
-good to go.
+Installation compiles a small extension, so it needs a C compiler, the Python
+development headers and the wireless_tools development headers (``iwlib.h``).
+The package names vary by distribution:
+
+======================  ==========================================================
+Distribution            Packages
+======================  ==========================================================
+Debian / Ubuntu         ``gcc python3-dev libiw-dev``
+Arch Linux              ``gcc python wireless_tools``
+Alpine Linux            ``gcc musl-dev python3-dev linux-headers wireless-tools-dev``
+======================  ==========================================================
+
+Fedora no longer packages wireless_tools, so iwlib cannot currently be built
+there.
+
+Then install iwlib with pip::
 
     $ pip install iwlib
+
+Quick start
+-----------
+
+Find the name of your wireless interface (``wlan0`` is common, but newer
+systems often use names like ``wlp3s0``)::
+
+    $ ls /sys/class/net
+
+Get its current configuration::
+
+    >>> import iwlib
+    >>> iwlib.get_iwconfig('wlan0')
+    {'BitRate': b'72.2 Mb/s', 'ESSID': b'AP_SSID', 'Access Point': b'AP_MAC',
+     'stats': {'quality': 45, 'noise': 0, 'updated': 75, 'level': 191},
+     'Frequency': b'2.422 GHz', 'Mode': b'Managed'}
+
+Scan for nearby access points. This returns a list with one dict per access
+point, using the same keys as above. Triggering a new scan usually requires
+root::
+
+    >>> iwlib.scan('wlan0')
+
+String values are returned as bytes; use ``.decode('utf-8')`` to turn them
+into ``str``. If the interface doesn't exist or isn't a wireless device, an
+``OSError`` is raised.
 
 Change History
 --------------
