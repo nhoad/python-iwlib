@@ -30,7 +30,7 @@ funcs = """
     void iw_print_bitrate(char *buffer, int buflen, int bitrate);
     void iw_print_freq_value(char *buffer, int buflen, double freq);
     void iw_sockets_close(int sock);
-    int ioctl(int fildes, unsigned long int request, ...);
+    int iwlib_ioctl(int fildes, unsigned long request, void *arg);
 """
 
 externs = """
@@ -203,10 +203,22 @@ structs = """
     };
 """
 
-ffibuilder.set_source("iwlib._iwlib", "#include <iwlib.h>", libraries=['iw'])
+# ioctl()'s request argument is unsigned long in glibc but int in musl, so
+# declaring ioctl directly in the cdef fails to compile on one or the other.
+# Call it through a wrapper and let the C compiler convert the argument.
+source = """
+#include <iwlib.h>
+
+static int iwlib_ioctl(int fildes, unsigned long request, void *arg)
+{
+    return ioctl(fildes, request, arg);
+}
+"""
+
+ffibuilder.set_source("iwlib._iwlib", source, libraries=['iw'])
 ffibuilder.cdef(structs + externs + defs + funcs)
 
-iwlib = ffibuilder.verify("#include <iwlib.h>", libraries=['iw'])
+iwlib = ffibuilder.verify(source, libraries=['iw'])
 
 if __name__ == "__main__":
         ffibuilder.compile()

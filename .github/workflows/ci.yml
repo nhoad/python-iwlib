@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          allow-prereleases: true
+      - name: Install wireless tools headers
+        run: sudo apt-get update && sudo apt-get install -y libiw-dev
+      - name: Build and install
+        run: python -m pip install . pytest
+      # importlib mode so the tests use the installed package (with the
+      # compiled cffi module) rather than the source tree.
+      - name: Test
+        run: pytest -v --import-mode=importlib test
+
+  distro:
+    name: distro (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: debian
+            image: debian:stable
+            install: apt-get update && apt-get install -y python3 python3-venv python3-dev gcc libiw-dev
+          - name: arch
+            image: archlinux:latest
+            install: pacman -Syu --noconfirm python gcc wireless_tools
+          - name: alpine
+            image: alpine:latest
+            install: apk add --no-cache python3 python3-dev gcc musl-dev libffi-dev linux-headers wireless-tools-dev
+    steps:
+      - name: Install system packages
+        run: ${{ matrix.install }}
+      - uses: actions/checkout@v5
+      # Distro Pythons are externally managed (PEP 668), so use a venv.
+      - name: Build and install
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install . pytest
+      - name: Test
+        run: /tmp/venv/bin/pytest -v --import-mode=importlib test
