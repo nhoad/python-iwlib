@@ -19,3 +19,7 @@ def test_imports_dont_fail():
 def test_backwards_compatibility():
     '''Ensure backwards compatibility with the module before I came along.'''
     from iwlib import get_iwconfig
+
+
+def test_scan_is_exported():
+    from iwlib import scan
