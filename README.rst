@@ -37,8 +37,8 @@ compiler or system headers to install. For example, to scan for access points
             elements = bss.get_attr('NL80211_BSS_INFORMATION_ELEMENTS')
             print(elements.get('SSID'), bss.get_attr('NL80211_BSS_FREQUENCY'))
 
-``IW.get_associated_bss(ifindex)`` returns the same information for the
-currently connected access point, without root.
+``IW.get_interfaces_dict()`` lists the wireless interfaces with their current
+frequency and channel width, without root.
 
 .. _pyroute2: https://pypi.org/project/pyroute2/
 
