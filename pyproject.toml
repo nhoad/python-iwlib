@@ -9,7 +9,7 @@ description = "Python module to interface with iwlib"
 readme = "README.rst"
 license = "GPL-2.0-only"
 license-files = ["COPYING"]
-authors = [{ name = "Nathan Hoad", email = "nathan@getoffmalawn.com" }]
+authors = [{ name = "Nathan Hoad", email = "nathan@hoad.io" }]
 requires-python = ">=3.11"
 dependencies = ["cffi>=1.0.0"]
 classifiers = [
